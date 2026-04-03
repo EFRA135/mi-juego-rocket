@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rocket League 3D</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+  </style>
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ESCENA
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// LUZ
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(0,10,10);
+scene.add(light);
+
+// CANCHA
+const field = new THREE.Mesh(
+  new THREE.BoxGeometry(50,1,30),
+  new THREE.MeshStandardMaterial({color: 0x228B22})
+);
+scene.add(field);
+
+// AUTO
+const car = new THREE.Mesh(
+  new THREE.BoxGeometry(2,1,3),
+  new THREE.MeshStandardMaterial({color: 0x0000ff})
+);
+car.position.y = 1;
+scene.add(car);
+
+// PELOTA
+const ball = new THREE.Mesh(
+  new THREE.SphereGeometry(1,32,32),
+  new THREE.MeshStandardMaterial({color: 0xffffff})
+);
+ball.position.set(0,1,0);
+scene.add(ball);
+
+// CÁMARA
+camera.position.set(0,10,15);
+camera.lookAt(0,0,0);
+
+// CONTROLES
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// MOVIMIENTO
+function moveCar(){
+  if(keys["ArrowUp"]) car.position.z -= 0.3;
+  if(keys["ArrowDown"]) car.position.z += 0.3;
+  if(keys["ArrowLeft"]) car.position.x -= 0.3;
+  if(keys["ArrowRight"]) car.position.x += 0.3;
+}
+
+// FÍSICA PELOTA
+let ballVelocity = {x: 0.1, z: 0.1};
+
+function moveBall(){
+  ball.position.x += ballVelocity.x;
+  ball.position.z += ballVelocity.z;
+
+  // rebote
+  if(ball.position.x > 25 || ball.position.x < -25) ballVelocity.x *= -1;
+  if(ball.position.z > 15 || ball.position.z < -15) ballVelocity.z *= -1;
+}
+
+// COLISIÓN
+function collision(){
+  let dx = ball.position.x - car.position.x;
+  let dz = ball.position.z - car.position.z;
+
+  if(Math.abs(dx) < 2 && Math.abs(dz) < 2){
+    ballVelocity.x = dx * 0.2;
+    ballVelocity.z = dz * 0.2;
+  }
+}
+
+// LOOP
+function animate(){
+  requestAnimationFrame(animate);
+
+  moveCar();
+  moveBall();
+  collision();
+
+  renderer.render(scene, camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>
